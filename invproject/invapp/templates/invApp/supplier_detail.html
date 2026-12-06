@@ -1,0 +1,99 @@
+{% extends 'invApp/layout.html' %}
+{% block title %}{{ supplier.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">{{ supplier.name }}</h1>
+        <p class="text-muted mb-0">
+            {% if supplier.contact_name %}Contact: {{ supplier.contact_name }}{% endif %}
+            {% if supplier.email %} &middot; {{ supplier.email }}{% endif %}
+            {% if supplier.phone %} &middot; {{ supplier.phone }}{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'supplier_update' supplier.id %}" class="btn btn-primary">Edit Supplier</a>
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline-secondary">All Suppliers</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Active Units Supplied</div>
+                <div class="h3 fw-bold mb-0">{{ totals.total_units }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Retail Stock Value</div>
+                <div class="h3 fw-bold text-success mb-0">${{ totals.total_value|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Address</div>
+                <div class="small fw-semibold">{{ supplier.address|default:"No address recorded." }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if supplier.notes %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="text-muted small fw-semibold mb-1">Vendor Notes</div>
+        <p class="mb-0">{{ supplier.notes }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header py-3">Products from {{ supplier.name }}</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th class="text-end">Price</th>
+                    <th class="text-center">Quantity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td><span class="sku-badge">{{ product.sku }}</span></td>
+                    <td><a href="{% url 'product_detail' product.product_id %}" class="fw-semibold text-decoration-none">{{ product.name }}</a></td>
+                    <td>{{ product.category.name|default:"—" }}</td>
+                    <td class="text-end">${{ product.price|floatformat:2 }}</td>
+                    <td class="text-center fw-bold">{{ product.quantity }}</td>
+                    <td>
+                        {% if product.stock_status == 'out_of_stock' %}
+                            <span class="badge bg-danger">Out of Stock</span>
+                        {% elif product.stock_status == 'low_stock' %}
+                            <span class="badge bg-warning text-dark">Low Stock</span>
+                        {% elif product.stock_status == 'inactive' %}
+                            <span class="badge bg-secondary">Archived</span>
+                        {% else %}
+                            <span class="badge bg-success">In Stock</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No products linked to this supplier yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

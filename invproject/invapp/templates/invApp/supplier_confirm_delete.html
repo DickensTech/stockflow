@@ -1,0 +1,20 @@
+{% extends 'invApp/layout.html' %}
+{% block title %}Delete Supplier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger-subtle">
+            <div class="card-header bg-danger-subtle text-danger-emphasis py-3">Confirm Delete Supplier</div>
+            <div class="card-body p-4">
+                <p>Delete supplier <strong>"{{ supplier.name }}"</strong>? Associated products will remain in the catalog.</p>
+                <form method="post" class="d-grid gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete Supplier</button>
+                    <a href="{% url 'supplier_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

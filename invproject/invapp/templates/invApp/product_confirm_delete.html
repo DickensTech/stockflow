@@ -1,0 +1,30 @@
+{% extends 'invApp/layout.html' %}
+{% block title %}Confirm Delete Product{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger-subtle">
+            <div class="card-header bg-danger-subtle text-danger-emphasis py-3">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete Product
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-3">
+                    Are you sure you want to permanently delete <strong>"{{ product.name }}"</strong>
+                    (<span class="sku-badge">{{ product.sku }}</span>)?
+                </p>
+                <div class="bg-light rounded p-3 mb-4 small">
+                    <div><strong>Current Stock:</strong> {{ product.quantity }} units</div>
+                    <div><strong>Stock Value:</strong> ${{ product.stock_value|floatformat:2 }}</div>
+                    <div><strong>Supplier:</strong> {{ product.supplier }}</div>
+                </div>
+                <form method="post" class="d-grid gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Permanently Delete</button>
+                    <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

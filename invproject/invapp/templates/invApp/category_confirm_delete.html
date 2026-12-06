@@ -1,0 +1,20 @@
+{% extends 'invApp/layout.html' %}
+{% block title %}Delete Category{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger-subtle">
+            <div class="card-header bg-danger-subtle text-danger-emphasis py-3">Confirm Delete Category</div>
+            <div class="card-body p-4">
+                <p>Delete category <strong>"{{ category.name }}"</strong>? Products in this category will remain intact as Uncategorized.</p>
+                <form method="post" class="d-grid gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, Delete Category</button>
+                    <a href="{% url 'category_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

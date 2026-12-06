@@ -1,0 +1,166 @@
+{% extends 'invApp/layout.html' %}
+{% block title %}Inventory Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Inventory Valuation &amp; Reorder Reports</h1>
+        <p class="text-muted mb-0">Financial valuation, restock recommendations, and supplier exposure analysis.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'export_products_csv' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Products CSV
+        </a>
+        <a href="{% url 'export_movements_csv' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-journal-arrow-down me-1"></i>Export Movements CSV
+        </a>
+        <button onclick="window.print()" class="btn btn-dark">
+            <i class="bi bi-printer me-1"></i>Print Report
+        </button>
+    </div>
+</div>
+
+<!-- Valuation Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Total Cost Valuation</div>
+                <div class="h3 fw-bold mb-0">${{ total_cost_value|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Total Retail Valuation</div>
+                <div class="h3 fw-bold text-primary mb-0">${{ total_retail_value|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Potential Gross Profit</div>
+                <div class="h3 fw-bold text-success mb-0">${{ potential_profit|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted small">Est. Restock Budget</div>
+                <div class="h3 fw-bold text-warning-emphasis mb-0">${{ estimated_restock_cost|floatformat:2 }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reorder Report -->
+<div class="card mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-cart-check text-warning me-2"></i>Reorder Recommendations</span>
+        <span class="badge bg-warning text-dark">{{ reorder_candidates|length }} SKUs need attention</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Supplier</th>
+                    <th class="text-center">On Hand</th>
+                    <th class="text-center">Reorder Level</th>
+                    <th class="text-center">Suggested Order</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in reorder_candidates %}
+                <tr>
+                    <td><span class="sku-badge">{{ item.sku }}</span></td>
+                    <td><a href="{% url 'product_detail' item.product_id %}" class="fw-semibold text-decoration-none">{{ item.name }}</a></td>
+                    <td>{{ item.supplier }}</td>
+                    <td class="text-center fw-bold {% if item.quantity == 0 %}text-danger{% else %}text-warning-emphasis{% endif %}">{{ item.quantity }}</td>
+                    <td class="text-center">{{ item.reorder_level }}</td>
+                    <td class="text-center fw-semibold text-primary">+{{ item.suggested_reorder_qty }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'product_stock_adjust' item.product_id %}?type=IN" class="btn btn-sm btn-outline-primary">Restock</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No SKUs currently require reordering.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Category Table -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3">Valuation by Category</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th class="text-center">SKUs</th>
+                            <th class="text-center">Units</th>
+                            <th class="text-end">Retail Value</th>
+                            <th class="text-end">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in category_breakdown %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.name }}</td>
+                            <td class="text-center">{{ row.product_count }}</td>
+                            <td class="text-center">{{ row.units }}</td>
+                            <td class="text-end">${{ row.retail_value|floatformat:2 }}</td>
+                            <td class="text-end">{{ row.share_pct }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No active products.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supplier Table -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3">Valuation by Supplier</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th class="text-center">SKUs</th>
+                            <th class="text-center">Units</th>
+                            <th class="text-end">Retail Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sup in supplier_breakdown %}
+                        <tr>
+                            <td><a href="{% url 'supplier_detail' sup.id %}" class="fw-semibold text-decoration-none">{{ sup.name }}</a></td>
+                            <td class="text-center">{{ sup.product_count }}</td>
+                            <td class="text-center">{{ sup.total_units }}</td>
+                            <td class="text-end">${{ sup.retail_value|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No supplier stock data available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
